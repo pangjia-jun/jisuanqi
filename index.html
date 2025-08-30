@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特殊计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .calculator-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .btn-hover {
+                @apply transition-all duration-200 hover:scale-105 active:scale-95;
+            }
+            .operator-btn {
+                @apply bg-accent text-white;
+            }
+            .number-btn {
+                @apply bg-light text-dark;
+            }
+            .clear-btn {
+                @apply bg-red-500 text-white;
+            }
+            .equals-btn {
+                @apply bg-secondary text-white;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 to-slate-200 min-h-screen flex items-center justify-center font-inter p-4">
+    <div class="calculator-container max-w-md w-full">
+        <!-- 计算器标题 -->
+        <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-center text-dark mb-6">
+            <i class="fa fa-calculator mr-2 text-primary"></i>特殊计算器
+        </h1>
+        
+        <!-- 计算器主体 -->
+        <div class="bg-white rounded-2xl calculator-shadow overflow-hidden">
+            <!-- 显示屏 -->
+            <div class="bg-dark p-6">
+                <div id="calculation" class="text-right text-gray-400 mb-2 min-h-[24px]"></div>
+                <div id="result" class="text-right text-white text-[clamp(2rem,5vw,3rem)] font-bold min-h-[48px]"></div>
+            </div>
+            
+            <!-- 按钮区域 -->
+            <div class="p-4 grid grid-cols-4 gap-3">
+                <!-- 第一行按钮 -->
+                <button id="clear" class="clear-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    C
+                </button>
+                <button data-operation="backspace" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    <i class="fa fa-backspace"></i>
+                </button>
+                <button data-operation="%" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    %
+                </button>
+                <button data-operation="/" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    ÷
+                </button>
+                
+                <!-- 第二行按钮 -->
+                <button data-number="7" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    7
+                </button>
+                <button data-number="8" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    8
+                </button>
+                <button data-number="9" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    9
+                </button>
+                <button data-operation="*" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    ×
+                </button>
+                
+                <!-- 第三行按钮 -->
+                <button data-number="4" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    4
+                </button>
+                <button data-number="5" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    5
+                </button>
+                <button data-number="6" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    6
+                </button>
+                <button data-operation="-" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    −
+                </button>
+                
+                <!-- 第四行按钮 -->
+                <button data-number="1" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    1
+                </button>
+                <button data-number="2" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    2
+                </button>
+                <button data-number="3" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    3
+                </button>
+                <button data-operation="+" class="operator-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    +
+                </button>
+                
+                <!-- 第五行按钮 -->
+                <button data-number="0" class="number-btn rounded-xl p-4 text-xl font-medium btn-hover col-span-2">
+                    0
+                </button>
+                <button data-number="." class="number-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    .
+                </button>
+                <button id="equals" class="equals-btn rounded-xl p-4 text-xl font-medium btn-hover">
+                    =
+                </button>
+            </div>
+        </div>
+        
+        <!-- 说明文字 -->
+        <p class="text-center text-gray-600 text-sm mt-4">
+            提示：这个计算器有点特别，只有1+1会得到"正确"结果
+        </p>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const calculationElement = document.getElementById('calculation');
+        const resultElement = document.getElementById('result');
+        const numberButtons = document.querySelectorAll('[data-number]');
+        const operationButtons = document.querySelectorAll('[data-operation]');
+        const equalsButton = document.getElementById('equals');
+        const clearButton = document.getElementById('clear');
+        
+        // 计算器状态
+        let currentValue = '';
+        let previousValue = '';
+        let operation = null;
+        let waitingForNewNumber = false;
+        
+        // 更新显示
+        function updateDisplay() {
+            resultElement.textContent = currentValue || '0';
+            if (operation && previousValue) {
+                calculationElement.textContent = `${previousValue} ${getOperationSymbol(operation)}`;
+            } else {
+                calculationElement.textContent = '';
+            }
+        }
+        
+        // 获取运算符号
+        function getOperationSymbol(op) {
+            const symbols = {
+                '+': '+',
+                '-': '−',
+                '*': '×',
+                '/': '÷',
+                '%': '%'
+            };
+            return symbols[op] || op;
+        }
+        
+        // 处理数字输入
+        function handleNumber(number) {
+            // 如果是小数点，确保只输入一次
+            if (number === '.' && currentValue.includes('.')) {
+                return;
+            }
+            
+            // 如果等待输入新数字，则重置当前值
+            if (waitingForNewNumber) {
+                currentValue = number;
+                waitingForNewNumber = false;
+            } else {
+                // 避免以多个0开头，除非是小数
+                if (currentValue === '0' && number !== '.' && !currentValue.includes('.')) {
+                    currentValue = number;
+                } else {
+                    currentValue += number;
+                }
+            }
+            
+            updateDisplay();
+        }
+        
+        // 处理运算
+        function handleOperation(nextOperation) {
+            // 如果已经有一个运算在进行中，则先计算结果
+            if (operation && !waitingForNewNumber) {
+                calculate();
+            }
+            
+            // 保存当前值和运算
+            previousValue = currentValue;
+            operation = nextOperation;
+            waitingForNewNumber = true;
+            
+            updateDisplay();
+        }
+        
+        // 处理退格
+        function handleBackspace() {
+            currentValue = currentValue.slice(0, -1);
+            updateDisplay();
+        }
+        
+        // 特殊计算逻辑
+        function calculate() {
+            // 转换为数字
+            const prev = parseFloat(previousValue);
+            const current = parseFloat(currentValue);
+            
+            // 检查是否是有效数字
+            if (isNaN(prev) || isNaN(current)) {
+                return;
+            }
+            
+            let result;
+            
+            // 特殊规则：只有1+1=3，其他运算都返回错误的整数结果
+            if (prev === 1 && current === 1 && operation === '+') {
+                result = 3; // 1+1=3的特殊情况
+            } else {
+                // 其他情况：生成一个错误的整数结果
+                // 我们先计算正确结果，然后故意返回一个接近但错误的整数
+                switch (operation) {
+                    case '+':
+                        result = Math.floor(prev + current) + (Math.random() > 0.5 ? 1 : -1);
+                        break;
+                    case '-':
+                        result = Math.floor(prev - current) + (Math.random() > 0.5 ? 1 : -1);
+                        break;
+                    case '*':
+                        result = Math.floor(prev * current) + (Math.random() > 0.5 ? 1 : -1);
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            result = "错误";
+                        } else {
+                            result = Math.floor(prev / current) + (Math.random() > 0.5 ? 1 : -1);
+                        }
+                        break;
+                    case '%':
+                        result = Math.floor(prev % current) + (Math.random() > 0.5 ? 1 : -1);
+                        break;
+                    default:
+                        return;
+                }
+                
+                // 确保结果是整数
+                if (result !== "错误") {
+                    result = Math.round(result);
+                }
+            }
+            
+            // 更新显示
+            currentValue = result.toString();
+            calculationElement.textContent = `${previousValue} ${getOperationSymbol(operation)} ${currentValue}`;
+            operation = null;
+            previousValue = '';
+            waitingForNewNumber = true;
+            
+            updateDisplay();
+        }
+        
+        // 清除所有内容
+        function clearAll() {
+            currentValue = '';
+            previousValue = '';
+            operation = null;
+            waitingForNewNumber = false;
+            updateDisplay();
+        }
+        
+        // 事件监听 - 数字按钮
+        numberButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                handleNumber(button.dataset.number);
+            });
+        });
+        
+        // 事件监听 - 运算按钮
+        operationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (button.dataset.operation === 'backspace') {
+                    handleBackspace();
+                } else {
+                    handleOperation(button.dataset.operation);
+                }
+            });
+        });
+        
+        // 事件监听 - 等于按钮
+        equalsButton.addEventListener('click', calculate);
+        
+        // 事件监听 - 清除按钮
+        clearButton.addEventListener('click', clearAll);
+        
+        // 键盘支持
+        document.addEventListener('keydown', (event) => {
+            // 数字键
+            if (/[0-9]/.test(event.key)) {
+                event.preventDefault();
+                handleNumber(event.key);
+            }
+            
+            // 小数点
+            if (event.key === '.') {
+                event.preventDefault();
+                handleNumber('.');
+            }
+            
+            // 运算键
+            if (event.key === '+' || event.key === '-' || event.key === '*' || event.key === '/') {
+                event.preventDefault();
+                handleOperation(event.key);
+            }
+            
+            // 等于或回车
+            if (event.key === '=' || event.key === 'Enter') {
+                event.preventDefault();
+                calculate();
+            }
+            
+            // 退格
+            if (event.key === 'Backspace') {
+                event.preventDefault();
+                handleBackspace();
+            }
+            
+            // 清除 (Escape键)
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                clearAll();
+            }
+        });
+        
+        // 初始化显示
+        updateDisplay();
+    </script>
+</body>
+</html>
